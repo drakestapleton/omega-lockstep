@@ -1,0 +1,4 @@
+bin/
+*.tmp
+*.ols1
+.DS_Store
