@@ -1,0 +1,24 @@
+# omega-lockstep Hardware Bottleneck Receipt (2026-11-29)
+
+## Test Machines
+1. Apple Silicon macOS: Apple M2, macOS 26.6.2 (`bin/omega-lockstep-macos`, 100,400 B Mach-O arm64)
+2. DGX Spark Linux ARM64: NVIDIA Grace Cortex-X925/A725, Linux 7.0.0-1019-nvidia aarch64 (`bin/omega-lockstep-linux-arm64`, 58,128 B static ELF; `ldd`: `not a dynamic executable`)
+
+## Real Human Bottleneck: 60-Tick (1s 60 FPS) Server Anti-Cheat Verify Latency & Cross-Chip Zero-Desync
+- Apple M2 macOS:
+  - omega-lockstep : 60-tick server verify=47 us (0.047 ms, 319x faster than 15 ms frame budget), median_cold=2.89 ms, peak_rss=1,440 KB
+  - python3 equiv  : 60-tick replay=440 us (9.4x slower)
+- DGX Spark Grace Linux ARM64:
+  - omega-lockstep : 60-tick server verify=38 us (0.038 ms, 395x faster than 15 ms frame budget), median_cold=0.270 ms (min=0.136 ms), peak_rss=192 KB
+  - python3        : median_cold=8.207 ms, peak_rss=9,448 KB -> 30.4x faster cold-start, 49.2x lower peak RAM
+
+## Live Cross-Chip Zero-Desync Proof (Apple M2 macOS -> DGX Spark Grace Linux ARM64)
+- Proof generated on Apple M2 macOS (`match.ols1`, 88 bytes):
+  `PROVE_OK seed=20261129 ticks=60 mldsa_8380417=7705753 mlkem_3329=1213 state_sha256=3e97e90387fff78f346e199fb812d596df48b45c12dcb19e00ade882da50d0b2`
+- Exact 88-byte proof verified on DGX Spark Grace Linux ARM64:
+  `VERIFY_CLEAN seed=20261129 ticks=60 state_sha256=3e97e90387fff78f346e199fb812d596df48b45c12dcb19e00ade882da50d0b2 elapsed_us=39`
+- Spark selftest:
+  `SELFTEST_PASS legit_clean=1/1 speedhack_caught=1/1 teleport_caught=1/1 carry_drift_caught=1/1 proof_forgery_caught=1/1 pq_barrett_exact=1/1`
+
+## Exclusions / NOT_RUN
+- `bin/omega-lockstep-linux-x86_64` compiled cleanly (438,258 B static ELF); x86_64 physical execution is NOT_RUN.
