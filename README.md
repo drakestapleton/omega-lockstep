@@ -46,4 +46,4 @@ Gamers hate kernel-level anti-cheat drivers (like Vanguard) demanding Ring-0 adm
 
 ## License
 
-Licensed under **Apache-2.0 WITH LLVM-exception** (`LICENSE`). See `NOTICE` for trademark reservations.
+Licensed under the **MIT License** (`LICENSE`). See `NOTICE` for trademark reservations.
